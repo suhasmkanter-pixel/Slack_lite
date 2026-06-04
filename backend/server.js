@@ -29,13 +29,10 @@ io.on("connection",async (socket)=>{
         socket.handshake.headers.cookie || ''
     )
     const values  = await jwt.decode(cookies.jwt_token)
-    
-           socket.join(`user:${values?.id}`)
-    console.log( `user:${values?.id}`)
+    socket.join(`user:${values?.id}`)
     socket.on("send_message", ({content,id}) => {
         // 2. Broadcast the message to ALL connected clients (including the sender)
-    console.log()
-
+    console.log(`user:${id}`,`user:${values?.id}`)
     io.to([`user:${id}`, `user:${values?.id}`])
         .emit("receive_message", {
             text: `User (${socket.id.substring(0, 5)}...): ${content}`

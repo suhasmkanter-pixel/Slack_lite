@@ -4,16 +4,13 @@ import { useEffect, useState } from "react"
 import { socket } from '@/clients/socket'
 import { useAuthStore } from "@/store/authstore"
 
-function Dashboard() {
+function Dashboard({ users, setDirectUser, directUser }: any) {
   const [isConnected, setIsConnected] = useState<boolean>(false)
   const authstore = useAuthStore((state) => state.user)
   const [transport, setTransport] = useState<string>("N/A")
-  const [message, setMessage] = useState<string>("") // Track input text
-  const [receivedMessages, setReceivedMessages] = useState<string[]>([]) // Store incoming messages
-  const [users, Getusers] = useState<any[]>([])
-  const [viewbox, Setviewbox] = useState<boolean>(false)
-  const [choosen, setChoosen] = useState<any>()
+  const [receivedMessages, setReceivedMessages] = useState<string[]>([]) 
   const [inputbox, setInputbox] = useState<string>('')
+
   useEffect(() => {
     if (socket.connected) {
       onConnect()
@@ -33,14 +30,17 @@ function Dashboard() {
       setTransport("N/A")
     }
 
-    // 1. Listen for responses from the server
+    // FIX: Ensure you are correctly extracting 'text' from the payload object
     function onReceiveMessage(data: { text: string }) {
-      setReceivedMessages((prev) => [...prev, data.text])
+      console.log("Message received from server:", data)
+      if (data && data.text) {
+        setReceivedMessages((prev) => [...prev, data.text])
+      }
     }
 
     socket.on("connect", onConnect)
     socket.on("disconnect", onDisconnect)
-    socket.on("receive_message", onReceiveMessage) // 👈 Handle server messages
+    socket.on("receive_message", onReceiveMessage) 
 
     return () => {
       socket.off("connect", onConnect)
@@ -49,77 +49,52 @@ function Dashboard() {
     }
   }, [])
 
-
-  const getAllUsers = async () => {
-
-    try {
-      let response = await fetch("http://localhost:8001/users")
-      let data = await response.json()
-      if (data) { Getusers(data.data) }
-    } catch (err) { }
-  }
-
-
-  useEffect(() => {
-    getAllUsers()
-  }, [])
-
   const handlesubmit = () => {
+    // Safety Check: Don't emit if there's no recipient or empty message
+    if (!directUser?.id || !inputbox.trim()) {
+      console.warn("Cannot send message: Missing recipient or empty text")
+      return
+    }
 
+    console.log("Emitting message to:", directUser.id)
     socket.emit("send_message", {
-      id: choosen.id,
-      name: authstore.username,
+      id: directUser.id,
+      name: authstore?.username || "Anonymous",
       content: inputbox
     })
     setInputbox('')
   }
 
   return (
-    <div className="p-6 bg-zinc-950 min-h-screen text-zinc-100 font-sans">
+    <div className="p-6 flex flex-col justify-between text-zinc-100 font-sans">
+       <div className="w-full h-8 bg-purple-600 ">
+           <h1>{directUser ? directUser.username : 'No conversation selected'}</h1>
+       </div>
 
-
-
-      {
-        users.map((user, key): any => {
-
-          return <div key={key}>
-            <button onClick={() => {
-              Setviewbox(!viewbox)
-              setChoosen(user)
-            }}>{user.username}</button>
-          </div>
-        })
-      }
-      {
-        viewbox && <div>
-          <div>
-            <h1>{choosen?.username}</h1>
-            <div>
-              <div className="overflow-auto w-50 h-56 bg-black text-white">
-                {receivedMessages.map((message, key) => {
-
-                  return <div key={key}>
-                    <h1>{message.split(':')[1]}</h1>
-                  </div>
-                })}
-
-              </div>
-
-
-
-              <label htmlFor="">
-                <input value={inputbox} onChange={(e) => setInputbox(e.target.value)} type="text" />
-                <button onClick={() => handlesubmit()}>Send</button>
-              </label>
+       {/* Display Messages UI (Added so you can actually see them render) */}
+       <div className="flex flex-col gap-2 my-4 max-h-[50vh] overflow-y-auto">
+          {receivedMessages.map((msg, index) => (
+            <div key={index} className="bg-zinc-800 p-2 rounded shadow">
+              {`${msg}asf`}
             </div>
-          </div>
-        </div>
-      }
+          ))}
+       </div>
 
-
+       <div className="absolute w-[75vw] bottom-3 h-29 flex flex-col gap-2 border-black border-2">
+         <h1>Text editor</h1>
+         <div className="flex">
+           <input 
+             value={inputbox} 
+             onChange={(e) => setInputbox(e.target.value)} 
+             className="p-2 border-none focus:outline-0 text-black" 
+             type="text" 
+             placeholder="Send Message"  
+           />
+           <button className="bg-blue-600 px-4 py-2" onClick={handlesubmit}>Send</button>
+         </div>
+       </div>
     </div>
   )
 }
 
 export default Dashboard
- 
