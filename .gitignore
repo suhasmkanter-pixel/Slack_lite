@@ -1,0 +1,10 @@
+# Dependencies
+node_modules/
+
+# Next.js build & cache
+.next/
+out/
+
+# Environment variables
+.env
+.env*.local
