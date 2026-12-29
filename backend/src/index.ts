@@ -4,6 +4,7 @@ import dotenv  from "dotenv";
 import cors from "cors";
 import authRoutes from './routes/authRoutes'
 import workflowRoutes from './routes/workflowRoutes'
+import emailRoutes from './routes/emailRoutes'
 dotenv.config();
 import { Server } from "socket.io";
 import { createServer } from "http";
@@ -32,7 +33,8 @@ app.use((req, res, next) => {
 });
 
 app.use("/api/auth", authRoutes);
-app.use('/api/workflow',workflowRoutes)
+app.use('/api/workspace',workflowRoutes)
+app.use('api/email',emailRoutes)
 app.get("/", (req: Request, res: Response) => {
   res.json({ message: "Server is running" });
 });
