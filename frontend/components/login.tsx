@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { userAuthStore } from "@/utils/store";
 
@@ -11,12 +11,10 @@ interface LoginFormData {
 
 interface LoginComponentProps {
   onSwitchToRegister?: () => void;
-  loginVal:boolean
 }
 
 export default function LoginComponent({
   onSwitchToRegister,
-  loginVal
 }: LoginComponentProps) {
   const router = useRouter();
 
@@ -24,15 +22,27 @@ export default function LoginComponent({
     email: "",
     password: "",
   });
-
   const [showPassword, setShowPassword] = useState<boolean>(false);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-   const users =   userAuthStore((state)=>state)
+
+  // Read state and actions directly from Zustand
+  const { login, isloading, error, success, user, resetStatus } = userAuthStore();
 
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
+
+  // Clear stale error/success messages when opening the login view
+  useEffect(() => {
+    resetStatus();
+  }, [resetStatus]);
+
+  // Redirect ONLY when login actually succeeds and user is set
+  useEffect(() => {
+    if (success && user) {
+      setFormData({ email: "", password: "" });
+      router.push("/workflows");
+      router.refresh();
+    }
+  }, [success, user, router]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -44,26 +54,12 @@ export default function LoginComponent({
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setIsLoading(true);
-    setError(null);
-    setSuccess(null);
-      
-     users.login(formData)
-
-
-       setSuccess("Signed in successfully! Redirecting...");
-      setFormData({ email: "", password: "" });
-
-      router.push("/workflows");
-      router.refresh();
-
-    
+    await login(formData);
   };
 
   const handleGoogleSignIn = () => {
-    setError(null);
+    resetStatus();
     setIsGoogleLoading(true);
-    // Redirect browser to your Express OAuth route (e.g. /api/auth/google)
     window.location.href = `${apiUrl}/api/auth/google`;
   };
 
@@ -94,7 +90,7 @@ export default function LoginComponent({
           className="mb-5 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm text-emerald-700"
         >
           <span className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
-          <span>{success}</span>
+          <span>Signed in successfully! Redirecting...</span>
         </div>
       )}
 
@@ -102,7 +98,7 @@ export default function LoginComponent({
       <button
         type="button"
         onClick={handleGoogleSignIn}
-        disabled={isLoading || isGoogleLoading}
+        disabled={isloading || isGoogleLoading}
         className="flex w-full items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-900/10 disabled:cursor-not-allowed disabled:opacity-60"
       >
         <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
@@ -194,10 +190,10 @@ export default function LoginComponent({
 
         <button
           type="submit"
-          disabled={isLoading || isGoogleLoading}
+          disabled={isloading || isGoogleLoading}
           className="mt-2 flex w-full items-center justify-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-indigo-400"
         >
-          {isLoading ? "Signing in..." : "Sign in"}
+          {isloading ? "Signing in..." : "Sign in"}
         </button>
       </form>
 

@@ -13,7 +13,7 @@ function WorkflowPage() {
    const [ workflow,setWorkflow] = useState({value:false,workflowname:''})
    const [Error,setError] = useState<string|null>(null)
    const [workflows,setworkflows] = useState<workflows[]|[]>([])
-   
+   console.log(user,"User flow")
     function handleworkflow(){
 
         setWorkflow({
@@ -38,7 +38,7 @@ function WorkflowPage() {
         
         try{
            console.log(workflow,"What I am sending")
-           const res =await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/workflow/create`,{
+           const res =await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/workspace/create`,{
             method:"POST",
             credentials:'include',
             headers:{
@@ -70,7 +70,7 @@ function WorkflowPage() {
     if (user?.id){
     try { 
       console.log(user?.id,"hello")
-     const data =  await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/workflow/fetch/${user?.id}`,{
+     const data =  await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/workspace/fetch/${user?.id}`,{
       credentials:'include'
      })
      const res = await data.json(); 

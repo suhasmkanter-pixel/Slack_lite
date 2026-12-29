@@ -46,7 +46,7 @@ export default function Authpage({
       <div className="flex flex-col justify-center items-center p-6 sm:p-10">
         <div className="w-full max-w-md">
           {/* Active View */}
-          {login ? <LoginComponent onSwitchToRegister={()=>setlogin(()=>!login)} loginVal={login} /> : <RegisterComponent onSwitchToLogin={()=>setlogin(()=>!login)} loginVal={login} />}
+          {login ? <LoginComponent onSwitchToRegister={()=>setlogin(()=>!login)}  /> : <RegisterComponent onSwitchToLogin={()=>setlogin(()=>!login)} loginVal={login} />}
         </div>
       </div>
     </div>

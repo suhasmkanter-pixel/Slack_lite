@@ -32,7 +32,7 @@ export default function RegisterComponent({
   const [isGoogleLoading, setIsGoogleLoading] = useState<boolean>(false);
   const {register,isloading,error,success} = userAuthStore(state=>state)
 
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;

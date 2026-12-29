@@ -3,9 +3,9 @@ import React from "react";
 
 
 
-function page() {
+function Apppage() {
   return <div> Home</div>;
 }
 
-export default page;
+export default Apppage;
 
